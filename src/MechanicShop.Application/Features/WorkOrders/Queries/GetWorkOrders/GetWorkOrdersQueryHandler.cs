@@ -40,7 +40,7 @@ public class GetWorkOrdersQueryHandler(IAppDbContext context)
 
         var count = await workOrdersQuery.CountAsync(cancellationToken: ct);
 
-        var items = await workOrdersQuery
+        var items =await workOrdersQuery
               .Skip((query.Page - 1) * query.PageSize)
               .Take(query.PageSize)
               .Select(wo => new WorkOrderListItemDto

@@ -22,11 +22,11 @@ public class GetDailyScheduleQueryHandler(
 
     public async Task<Result<ScheduleDto>> Handle(GetDailyScheduleQuery query, CancellationToken ct)
     {
-        var localStart = query.ScheduleDate.ToDateTime(TimeOnly.MinValue);
-        var localEnd = localStart.AddDays(1);
+        var localStart = query.ScheduleDate.ToDateTime(TimeOnly.MinValue); // 24-9-2026 00:00:00
+        var localEnd = localStart.AddDays(1);// 25-9-2026 00:00:00
 
-        var utcStart = TimeZoneInfo.ConvertTimeToUtc(localStart, query.TimeZone);
-        var utcEnd = TimeZoneInfo.ConvertTimeToUtc(localEnd, query.TimeZone);
+        var utcStart = TimeZoneInfo.ConvertTimeToUtc(localStart, query.TimeZone); // 24-9-2026 00:00:00 UTC
+        var utcEnd = TimeZoneInfo.ConvertTimeToUtc(localEnd, query.TimeZone); // 25-9-2026 00:00:00 UTC
 
         var workOrders = await _context.WorkOrders
             .Where(w =>
@@ -38,31 +38,36 @@ public class GetDailyScheduleQueryHandler(
             .Include(w => w.Labor)
             .ToListAsync(ct);
 
-        var now = TimeZoneInfo.ConvertTime(_datetime.GetUtcNow(), query.TimeZone);
+        var now = TimeZoneInfo.ConvertTime(_datetime.GetUtcNow(), query.TimeZone); // 24-9-2026 10:00:00 UTC
 
         var result = new ScheduleDto
         {
-            OnDate = query.ScheduleDate,
-            EndOfDay = localEnd < now,
+            OnDate = query.ScheduleDate,  // 24-9-2026
+            EndOfDay = localEnd < now, // // 25-9-2026 00:00:00 UTC < 24-9-2026 10:00:00 UTC => false
             Spots = []
         };
 
-        foreach (var spot in Enum.GetValues<Spot>())
+        foreach (var spot in Enum.GetValues<Spot>()) // A ,B ,C ,D
         {
-            var current = localStart;
+            var current = localStart; // 24-9-2026 00:00:00
             var slots = new List<AvailabilitySlotDto>();
 
-            var woBySpot = workOrders
+            // A: w01
+            // startUtc 24-9-2026 08:00:00
+            // endUtc 24-9-2026 08:30:00
+            var woBySpot = workOrders 
                 .Where(w => w.Spot == spot)
-
                 .OrderBy(w => w.StartAtUtc)
                 .ToList();
 
+
             while (current < localEnd)
             {
+                // current: 24-9-2026 00:00:00
+                // next: 24-9-2026 00:15:00
                 var next = current.AddMinutes(15);
-                var startUtc = TimeZoneInfo.ConvertTimeToUtc(current, query.TimeZone);
-                var endUtc = TimeZoneInfo.ConvertTimeToUtc(next, query.TimeZone);
+                var startUtc = TimeZoneInfo.ConvertTimeToUtc(current, query.TimeZone); // 24-9-2026 00:15:00 Utc
+                var endUtc = TimeZoneInfo.ConvertTimeToUtc(next, query.TimeZone); // 24-9-2026 00:15:00 Utc
 
                 var wo = woBySpot.FirstOrDefault(w =>
                     w.StartAtUtc < endUtc && w.EndAtUtc > startUtc);

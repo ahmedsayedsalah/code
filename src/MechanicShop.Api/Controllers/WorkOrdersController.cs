@@ -114,7 +114,8 @@ public sealed class WorkOrdersController(ISender sender) : ApiController
                 value: response),
             Problem);
     }
-
+    // api/v1/workoreders/1/relocation
+    // Authorization: Bearer {}
     [HttpPut("{workOrderId:guid}/relocation")]
     [Authorize(Policy = "ManagerOnly")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

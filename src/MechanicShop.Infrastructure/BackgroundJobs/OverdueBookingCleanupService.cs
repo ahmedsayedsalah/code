@@ -24,6 +24,7 @@ public class OverdueBookingCleanupService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // like Task.Delay & Task.Wait
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(_appSettings.OverdueBookingCleanupFrequencyMinutes));
 
         while (await timer.WaitForNextTickAsync(stoppingToken))

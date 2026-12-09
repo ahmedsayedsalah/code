@@ -18,8 +18,16 @@ public sealed class Result<TValue> : IResult<TValue>
     private readonly TValue? _value = default;
 
     private readonly List<Error>? _errors = null;
+    public List<Error> Errors => IsError ? _errors! : [];
+    public TValue Value => IsSuccess ? _value! : default!;
 
     public bool IsSuccess { get; }
+
+    public bool IsError => !IsSuccess;
+
+
+
+    public Error TopError => (_errors?.Count > 0) ? _errors[0] : default;
 
     [JsonConstructor]
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -74,13 +82,7 @@ public sealed class Result<TValue> : IResult<TValue>
         IsSuccess = true;
     }
 
-    public bool IsError => !IsSuccess;
-
-    public List<Error> Errors => IsError ? _errors! : [];
-
-    public TValue Value => IsSuccess ? _value! : default!;
-
-    public Error TopError => (_errors?.Count > 0) ? _errors[0] : default;
+    
 
     public TNextValue Match<TNextValue>(Func<TValue, TNextValue> onValue, Func<List<Error>, TNextValue> onError)
         => IsSuccess ? onValue(Value!) : onError(Errors);

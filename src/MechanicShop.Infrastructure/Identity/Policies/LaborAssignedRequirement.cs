@@ -16,7 +16,8 @@ public class LaborAssignedHandler(IAppDbContext context, IHttpContextAccessor ht
     private readonly IAppDbContext _context = context;
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, LaborAssignedRequirement requirement)
+    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
+    LaborAssignedRequirement requirement)
     {
         var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 

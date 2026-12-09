@@ -78,6 +78,7 @@ public static class DependencyInjection
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<AppDbContext>();
 
+        // todo:
         services.AddScoped<IAuthorizationHandler, LaborAssignedHandler>();
 
         services.AddAuthorizationBuilder()

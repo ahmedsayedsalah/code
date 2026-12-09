@@ -1,6 +1,6 @@
 namespace MechanicShop.Domain.Common;
 
-public abstract class AuditableEntity : Entity
+public class AuditableEntity : Entity
 {
     protected AuditableEntity()
     { }
